@@ -79,3 +79,12 @@ python snq.py build
 
 - `SNOW_DOCS` : dossier de la doc (par défaut `C:\ANTIGRAVITY_PROJECT\ServicenowDocs`)
 - `SNOW_INDEX` : fichier d'index (par défaut `snow_index.db` à côté du script)
+
+## Tests
+
+```powershell
+cd C:\ANTIGRAVITY_PROJECT\snow-search
+python -m unittest discover -s tests -v
+```
+
+Les tests utilisent les fausses pages de `tests/fixtures/`, copiées dans un dossier temporaire, et un index temporaire (via `SNOW_DOCS` et `SNOW_INDEX`) : ils ne touchent jamais à la vraie doc ni à `snow_index.db`. Ils couvrent `build`, `search` (classement, filtres, `--raw`, relance avec au moins un mot), `show` (`--toc`, `--section`, troncature), `status` (doc modifiée depuis l'index) et le serveur MCP. GitHub les lance à chaque push et pull request (Windows et Linux, Python 3.9 et 3.13), voir `.github/workflows/tests.yml`.

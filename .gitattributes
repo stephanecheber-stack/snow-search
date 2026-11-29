@@ -1,0 +1,2 @@
+# Fixtures de test : fins de ligne identiques sous Windows et Linux
+tests/fixtures/** text eol=lf
