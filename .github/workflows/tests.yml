@@ -18,11 +18,13 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ["3.9", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@v5
+      # setup-python ne fournit plus Python 3.9 sur les images récentes (Ubuntu 26.04) :
+      # uv installe la version demandée sur tous les systèmes.
+      - uses: astral-sh/setup-uv@v6
+      - name: Installer Python ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
       - name: Vérifier SQLite FTS5
-        run: python -c "import sqlite3; c = sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE t USING fts5(x)'); print('SQLite', sqlite3.sqlite_version, 'avec FTS5')"
+        run: uv run --no-project --python ${{ matrix.python }} python -c "import sqlite3, sys; c = sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE t USING fts5(x)'); print('Python', sys.version.split()[0], '- SQLite', sqlite3.sqlite_version, 'avec FTS5')"
       - name: Tests
-        run: python -m unittest discover -s tests -v
+        run: uv run --no-project --python ${{ matrix.python }} python -m unittest discover -s tests -v
